@@ -23,12 +23,20 @@ def solve_instance(row_masks, num_cols):
             col_rows[b.bit_length() - 1].append(i)
             m ^= b
     full = (1 << num_cols) - 1
+    row_pc = [m.bit_count() for m in row_masks]
 
     @lru_cache(maxsize=None)
     def feasible(start, rem):
         """Can `rem` (uncovered columns) be covered by rows >= start?"""
         if rem == 0:
             return True
+        if rem.bit_count() & 1:
+            # Covering an odd number of columns needs an odd-popcount row.
+            for i in range(start, R):
+                if row_pc[i] & 1 and row_masks[i] & ~rem == 0:
+                    break
+            else:
+                return False
         # Pick the uncovered column with fewest usable rows.
         best = None
         m = rem
