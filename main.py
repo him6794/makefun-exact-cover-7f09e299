@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Exact cover: lexicographically smallest sorted row indices, or -1.
+
+Greedy row-by-row: for rows in index order, take row i whenever it
+fits the uncovered columns and the remaining columns are still
+coverable by later rows (bitmask column-first search, memoized on
+(row_start, remaining_mask)). Taking the earliest feasible row at
+each step gives the lexicographically smallest ascending cover.
+Stdlib only.
+"""
+import os
+import sys
+from functools import lru_cache
+
+
+def solve_instance(row_masks, num_cols):
+    R = len(row_masks)
+    col_rows = [[] for _ in range(num_cols)]
+    for i, mask in enumerate(row_masks):
+        m = mask
+        while m:
+            b = m & -m
+            col_rows[b.bit_length() - 1].append(i)
+            m ^= b
+    full = (1 << num_cols) - 1
+
+    @lru_cache(maxsize=None)
+    def feasible(start, rem):
+        """Can `rem` (uncovered columns) be covered by rows >= start?"""
+        if rem == 0:
+            return True
+        # Pick the uncovered column with fewest usable rows.
+        best = None
+        m = rem
+        while m:
+            b = m & -m
+            c = b.bit_length() - 1
+            m ^= b
+            cands = [i for i in col_rows[c] if i >= start
+                     and row_masks[i] & ~rem == 0]
+            if not cands:
+                return False
+            if best is None or len(cands) < len(best):
+                best = cands
+                if len(best) == 1:
+                    break
+        for i in best:
+            if feasible(start, rem & ~row_masks[i]):
+                return True
+        return False
+
+    if not feasible(0, full):
+        return None
+    chosen = []
+    covered = 0
+    for i in range(R):
+        if row_masks[i] & covered:
+            continue
+        if feasible(i + 1, full & ~covered & ~row_masks[i]):
+            chosen.append(i)
+            covered |= row_masks[i]
+            if covered == full:
+                return chosen
+    return None
+
+
+def solve_text(data):
+    lines = data.split('\n')
+    pos = 0
+    while pos < len(lines) and not lines[pos].strip():
+        pos += 1
+    if pos >= len(lines):
+        return ''
+    t = int(lines[pos].strip())
+    pos += 1
+    out = []
+    for _ in range(t):
+        while pos < len(lines) and not lines[pos].strip():
+            pos += 1
+        R, C = map(int, lines[pos].split())
+        pos += 1
+        row_masks = []
+        for _ in range(R):
+            mask = 0
+            if pos < len(lines) and lines[pos].strip():
+                for x in lines[pos].split():
+                    mask |= 1 << int(x)
+            pos += 1
+            row_masks.append(mask)
+        sol = solve_instance(row_masks, C)
+        out.append(' '.join(map(str, sol)) if sol is not None else '-1')
+    return '\n'.join(out) + ('\n' if out else '')
+
+
+def main():
+    in_dir = os.environ.get('MAKEFUN_INPUT_DIR') or '/input'
+    out_dir = os.environ.get('MAKEFUN_OUTPUT_DIR') or '/output'
+    if os.path.isdir(in_dir):
+        for name in sorted(x for x in os.listdir(in_dir) if x.endswith('.in')):
+            with open(os.path.join(in_dir, name), 'rb') as fh:
+                data = fh.read().decode()
+            os.makedirs(out_dir, exist_ok=True)
+            with open(os.path.join(out_dir, name[:-3] + '.out'), 'w') as fh:
+                fh.write(solve_text(data))
+        return
+    sys.stdout.write(solve_text(sys.stdin.read()))
+
+
+if __name__ == '__main__':
+    main()
