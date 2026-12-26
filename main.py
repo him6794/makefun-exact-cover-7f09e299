@@ -30,10 +30,11 @@ def solve_instance(row_masks, num_cols):
         """Can `rem` (uncovered columns) be covered by rows >= start?"""
         if rem == 0:
             return True
+        not_rem = ~rem
         if rem.bit_count() & 1:
             # Covering an odd number of columns needs an odd-popcount row.
             for i in range(start, R):
-                if row_pc[i] & 1 and row_masks[i] & ~rem == 0:
+                if row_pc[i] & 1 and row_masks[i] & not_rem == 0:
                     break
             else:
                 return False
@@ -45,7 +46,7 @@ def solve_instance(row_masks, num_cols):
             c = b.bit_length() - 1
             m ^= b
             cands = [i for i in col_rows[c] if i >= start
-                     and row_masks[i] & ~rem == 0]
+                     and row_masks[i] & not_rem == 0]
             if not cands:
                 return False
             if best is None or len(cands) < len(best):
