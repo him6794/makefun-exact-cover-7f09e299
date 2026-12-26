@@ -25,16 +25,18 @@ def solve_instance(row_masks, num_cols):
     full = (1 << num_cols) - 1
     row_pc = [m.bit_count() for m in row_masks]
 
+    _rm = row_masks; _cr = col_rows
     @lru_cache(maxsize=None)
     def feasible(start, rem):
         """Can `rem` (uncovered columns) be covered by rows >= start?"""
         if rem == 0:
             return True
         not_rem = ~rem
+        _rm = row_masks; _cr = col_rows
         if rem.bit_count() & 1:
             # Covering an odd number of columns needs an odd-popcount row.
             for i in range(start, R):
-                if row_pc[i] & 1 and row_masks[i] & not_rem == 0:
+                if row_pc[i] & 1 and _rm[i] & not_rem == 0:
                     break
             else:
                 return False
@@ -45,8 +47,8 @@ def solve_instance(row_masks, num_cols):
             b = m & -m
             c = b.bit_length() - 1
             m ^= b
-            cands = [i for i in col_rows[c] if i >= start
-                     and row_masks[i] & not_rem == 0]
+            cands = [i for i in _cr[c] if i >= start
+                     and _rm[i] & not_rem == 0]
             if not cands:
                 return False
             if best is None or len(cands) < len(best):
@@ -54,7 +56,7 @@ def solve_instance(row_masks, num_cols):
                 if len(best) == 1:
                     break
         for i in best:
-            if feasible(start, rem & ~row_masks[i]):
+            if feasible(start, rem & ~_rm[i]):
                 return True
         return False
 
