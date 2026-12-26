@@ -24,6 +24,7 @@ def solve_instance(row_masks, num_cols):
             m ^= b
     full = (1 << num_cols) - 1
     row_pc = [m.bit_count() for m in row_masks]
+    odd_rows = [i for i in range(R) if row_pc[i] & 1]
 
     _rm = row_masks; _cr = col_rows
     @lru_cache(maxsize=None)
@@ -35,8 +36,8 @@ def solve_instance(row_masks, num_cols):
         _rm = row_masks; _cr = col_rows
         if rem.bit_count() & 1:
             # Covering an odd number of columns needs an odd-popcount row.
-            for i in range(start, R):
-                if row_pc[i] & 1 and _rm[i] & not_rem == 0:
+            for i in odd_rows:
+                if i >= start and _rm[i] & not_rem == 0:
                     break
             else:
                 return False
