@@ -33,10 +33,10 @@ def solve_instance(row_masks, num_cols):
         if rem == 0:
             return True
         not_rem = ~rem
-        _rm = row_masks; _cr = col_rows
+        _rm = row_masks; _cr = col_rows; _odd = odd_rows
         if rem.bit_count() & 1:
             # Covering an odd number of columns needs an odd-popcount row.
-            for i in odd_rows:
+            for i in _odd:
                 if i >= start and _rm[i] & not_rem == 0:
                     break
             else:
