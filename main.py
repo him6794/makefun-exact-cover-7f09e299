@@ -48,8 +48,7 @@ def solve_instance(row_masks, num_cols):
             b = m & -m
             c = b.bit_length() - 1
             m ^= b
-            cands = [i for i in _cr[c] if i >= start
-                     and _rm[i] & not_rem == 0]
+            cands = [i for i in _cr[c] if i >= start and not (_rm[i] & not_rem)]
             if not cands:
                 return False
             if best is None or len(cands) < len(best):
