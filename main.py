@@ -65,8 +65,9 @@ def solve_instance(row_masks, num_cols):
                     break
         best = [i for i in _cr[best_col]
                 if i >= start and not (_rm[i] & not_rem)]
+        _feas = feasible
         for i in best:
-            if feasible(start, rem & ~_rm[i]):
+            if _feas(start, rem & ~_rm[i]):
                 return True
         return False
 
