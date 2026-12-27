@@ -41,20 +41,30 @@ def solve_instance(row_masks, num_cols):
                     break
             else:
                 return False
-        # Pick the uncovered column with fewest usable rows.
-        best = None
+        # Pick the uncovered column with fewest usable rows: count
+        # first, build the candidate list only for the winning column.
+        best_col = -1
+        best_cnt = 1 << 30
         m = rem
         while m:
             b = m & -m
             c = b.bit_length() - 1
             m ^= b
-            cands = [i for i in _cr[c] if i >= start and not (_rm[i] & not_rem)]
-            if not cands:
+            cnt = 0
+            for i in _cr[c]:
+                if i >= start and not (_rm[i] & not_rem):
+                    cnt += 1
+                    if cnt >= best_cnt:
+                        break
+            if cnt == 0:
                 return False
-            if best is None or len(cands) < len(best):
-                best = cands
-                if len(best) == 1:
+            if cnt < best_cnt:
+                best_cnt = cnt
+                best_col = c
+                if cnt == 1:
                     break
+        best = [i for i in _cr[best_col]
+                if i >= start and not (_rm[i] & not_rem)]
         for i in best:
             if feasible(start, rem & ~_rm[i]):
                 return True
