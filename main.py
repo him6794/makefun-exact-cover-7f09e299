@@ -10,6 +10,7 @@ Stdlib only.
 """
 import os
 import sys
+from bisect import bisect_left
 from functools import lru_cache
 
 
@@ -36,8 +37,8 @@ def solve_instance(row_masks, num_cols):
         _rm = row_masks; _cr = col_rows; _odd = odd_rows
         if rem.bit_count() & 1:
             # Covering an odd number of columns needs an odd-popcount row.
-            for i in _odd:
-                if i >= start and _rm[i] & not_rem == 0:
+            for i in _odd[bisect_left(_odd, start):]:
+                if _rm[i] & not_rem == 0:
                     break
             else:
                 return False
